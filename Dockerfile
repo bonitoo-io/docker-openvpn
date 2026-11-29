@@ -1,9 +1,14 @@
-FROM alpine:3.20
+FROM alpine:3.23.8
 
 LABEL maintainer="Bonitoo <ops@bonitoo.io>"
 
+# OpenVPN is pinned: the image tag names its version, and a rebuild must not
+# move it. 2.6.x is the last 2.6 in Alpine; 3.24 ships 2.7. pamtester exists
+# only in edge/testing.
+ARG OPENVPN_VERSION=2.6.23-r0
 RUN echo "http://dl-cdn.alpinelinux.org/alpine/edge/testing/" >> /etc/apk/repositories && \
-    apk add --update openvpn iptables bash easy-rsa openvpn-auth-pam google-authenticator pamtester libqrencode && \
+    apk add --update "openvpn=${OPENVPN_VERSION}" "openvpn-auth-pam=${OPENVPN_VERSION}" \
+        iptables bash easy-rsa google-authenticator pamtester libqrencode && \
     ln -s /usr/share/easy-rsa/easyrsa /usr/local/bin && \
     rm -rf /tmp/* /var/tmp/* /var/cache/apk/* /var/cache/distfiles/*
 
